@@ -15,10 +15,10 @@ def main():
     opcoes = []
     i = 0
     for pasta in arquivos:
-        if pasta not in (".vscode", "Biblioteca.py"):
+        if pasta not in (".vscode", "Biblioteca.py", ".git"):
             i+=1
             opcoes.append(pasta)
-            print(f"{i}) {pasta}")
+            #print(f"{i}) {pasta}")
 
 main()
 
@@ -27,14 +27,17 @@ janela.title("Biblioteca")
 janela.geometry("600x500")
 
 titulo = tk.Label(janela, text="Biblioteca de projetos", font=("Arial", 16))
-titulo.pack(pady=10)
+titulo.pack(pady=5)
 
 
-
+i = 0
+colunas = 5
 for projeto in opcoes:
+    
     print(projeto)
-    botao = tk.Button(janela, text=projeto, command=lambda p=projeto: abrirprojeto(p))
-    botao.pack(pady=10)
-
-
+    botao = tk.Button(janela, text=projeto,wraplength=90,
+                  command=lambda p=projeto: abrirprojeto(p))
+    botao.place(x=30+(i%colunas)*110, y=80 + (i // colunas)*110, width=100, height=100)
+    i += 1
+ 
 janela.mainloop()
