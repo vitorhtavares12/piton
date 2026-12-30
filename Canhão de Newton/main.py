@@ -5,6 +5,7 @@ from pygame_widgets.textbox import TextBox
 import math
 
 tamanho = 1200, 700 #l, a
+posicao_canhao = (300, 430)
 
 class Planeta():
     def __init__(self, cor, x, y, r, xvel, yvel, massa):
@@ -45,6 +46,7 @@ class Planeta():
         self.xvel = self.xvel + ax
         self.yvel = self.yvel + ay
     def mirar(self):
+        global dx, dy
         mouse_x, mouse_y = pg.mouse.get_pos()
 
         dx = mouse_x - self.x
@@ -57,6 +59,20 @@ class Planeta():
             print(slider.getValue())
             self.xvel = dx / distancia * velocidade
             self.yvel = dy / distancia * velocidade
+
+def canhao():
+    mouse_x, mouse_y = pg.mouse.get_pos()
+    dx = mouse_x - posicao_canhao[0]
+    dy = mouse_y - posicao_canhao[1]
+    angulo = math.degrees(math.atan2(dy, dx))
+
+    canhao = pg.Surface((100, 30), pg.SRCALPHA)
+    canhao.fill((255, 0, 0))
+
+    rotacionado = pg.transform.rotate(canhao, -angulo)
+    rect = rotacionado.get_rect(center=posicao_canhao)
+
+    tela.blit(rotacionado, rect)
 
 class Cursor():
     def desenhar(self):
@@ -103,6 +119,9 @@ while rodando == True:
 
     cursor = Cursor()
     cursor.desenhar()
+
+    canhao()
+    canhao_base = pg.draw.rect(tela, (100, 100, 100), (300, 400, 80, 50))
 
     pg.display.flip()
     relogio.tick(60)
