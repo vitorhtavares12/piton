@@ -56,7 +56,7 @@ def start():
             ultima = agora
 
         desenho(tela)
-        matriz = []
+            
         relogio.tick(60)  # atualizações da janela por segundo
 
     pg.quit()

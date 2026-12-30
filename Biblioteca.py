@@ -15,7 +15,7 @@ def main():
     opcoes = []
     i = 0
     for pasta in arquivos:
-        if pasta not in (".vscode", "Biblioteca.py", ".git"):
+        if os.path.isdir(os.path.join(caminho, pasta)) and pasta not in (".vscode", ".git"):
             i+=1
             opcoes.append(pasta)
             #print(f"{i}) {pasta}")
@@ -35,14 +35,19 @@ i = 0
 colunas = 5
 for projeto in opcoes:
 
-    img = tk.PhotoImage(file=os.path.join(caminho, projeto, "icon.png"))
+    icone = os.path.join(caminho, projeto, "icon.png")
+
+    if os.path.exists(icone):
+        img = tk.PhotoImage(file=icone)
+    else:
+        img = tk.PhotoImage(file=os.path.join(caminho, "i_am_error.png")).zoom(3)
 
     print(projeto)
 
-    botao = tk.Button(janela, image=img,       
-                  command=lambda p=projeto: abrirprojeto(p))
-    
-    botao.image = img  
+    botao = tk.Button(janela, image=img,
+              command=lambda p=projeto: abrirprojeto(p))
+    botao.image = img
+
     botao.place(x=30+(i%colunas)*110, y=80 + (i // colunas)*110, width=100, height=100)
     
     botao_nome = tk.Label(janela, text=projeto,wraplength=90)
