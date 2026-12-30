@@ -30,14 +30,23 @@ titulo = tk.Label(janela, text="Biblioteca de projetos", font=("Arial", 16))
 titulo.pack(pady=5)
 
 
+
 i = 0
 colunas = 5
 for projeto in opcoes:
-    
+
+    img = tk.PhotoImage(file=os.path.join(caminho, projeto, "icon.png"))
+
     print(projeto)
-    botao = tk.Button(janela, text=projeto,wraplength=90,
+
+    botao = tk.Button(janela, image=img,       
                   command=lambda p=projeto: abrirprojeto(p))
+    
+    botao.image = img  
     botao.place(x=30+(i%colunas)*110, y=80 + (i // colunas)*110, width=100, height=100)
+    
+    botao_nome = tk.Label(janela, text=projeto,wraplength=90)
+    botao_nome.place(x=40+(i%colunas)*110, y=190 + (i // colunas)*110)
     i += 1
  
 janela.mainloop()
