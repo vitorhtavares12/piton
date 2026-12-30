@@ -1,75 +1,74 @@
-l = []
-n = 30
+import pygame as pg
+from logica import result, n as tam, proxima_geracao, matriz
+import logica
+tamanho = 500
+tamcelula = tamanho // tam
 
- 
-print("Escolha uma regra (1, 2, 3, 4 ou 5)")
-rule = int(input())
-for _ in range(n):
-    l.append(0)
-        
+def desenho(tela):
+    tela.fill((255, 255, 255))
 
-mid = len(l)//2
-l[mid]=1    
+    for l, linha in enumerate(matriz[-tam:]):
+        for c in range(tam):
+            if linha[c] == 1:
+                pg.draw.rect(tela, (0, 0, 0), (c * tamcelula, l * tamcelula, tamcelula, tamcelula))
 
-result = []
-var = 0
-print(l)
-def callrule():
-    global rule
-    try:
-        if rule == 1: rule1()
-        elif rule == 2: rule2()
-        elif rule == 3: rule3()
-        elif rule == 4: rule4()
-        elif rule == 5: rule5()
-        
-    except: pass
-def rule1():
-    global l_a
-    if left == right:
-        l_a = 0
-    elif left != right:
-        l_a = 1
-def rule2():
-    global l_a
-    if left == 0:
-        l_a = 1
-    elif left != 0:
-        l_a = 0
+    # linhas da grade
+    for i in range(tam):
+        pos = i * tamcelula
+        pg.draw.line(tela, (180, 180, 180), (pos, 0), (pos, tamanho))
+        pg.draw.line(tela, (180, 180, 180), (0, pos), (tamanho, pos))
 
-def rule3():
-    global l_a
-    if left == 0:
-        l_a = 1
-    elif left != 0:
-        l_a = 0
-def rule4():
-    global l_a, mid
-    if (left + right + mid) % 2 == 0:
-        l_a = 0
-    else:
-        l_a = 1
-def rule5():
-    global l_a, mid
-    if round(left / right) == 0:
-        l_a = 0
-    else:
-        l_a = 1
+    pg.display.flip()
 
+def start():
 
-while var-1 < 200:
-    for x in range(len(l)):
-    
-        left = l[x - 1] if x > 0 else 0
-        right = l[x + 1] if x < len(l) - 1 else 0
+    global matriz
+    pg.init()
+    tela = pg.display.set_mode((tamanho, tamanho))
+    relogio = pg.time.Clock()
+    rodando = True
+    intervalo = 50  # milissegundos entre gerações (250 = 4 por segundo)
+    ultima = pg.time.get_ticks()
+    escolhido = False
+    pg.display.set_caption("Automato Celular 1D")
 
-        callrule()
-    
-        
-        result.append(l_a)
+    botoes = [pg.Rect(50 + i * 70, 80, 50, 25) for i in range(5)]
 
-    print(str(result).replace("1", "█").replace("0", " "))
-    
-    l=result
-    result=[]
-    var += 1
+    while rodando:
+        for event in pg.event.get():
+            if event.type == pg.QUIT:
+                rodando = False
+            elif event.type == pg.MOUSEBUTTONDOWN and event.button == 1 and not escolhido:
+                for numero, botao in enumerate(botoes, start=1):
+                    if botao.collidepoint(event.pos):
+                        logica.rule = numero
+                        escolhido = True
+
+        if escolhido == True:
+
+            agora = pg.time.get_ticks()
+            if agora - ultima >= intervalo:
+                proxima_geracao()
+                ultima = agora
+
+            
+            desenho(tela)
+
+        else:
+            tela.fill((0, 0, 0))
+
+            fonte = pg.font.SysFont("arial", 15)
+
+            for i, botao in enumerate(botoes, start=1):
+                pg.draw.rect(tela, (100, 100, 100), botao)
+
+                texto = fonte.render(f"Regra {i}", True, (250, 250, 250))
+                tela.blit(texto, (botao.x+5, botao.y+5))
+
+            pg.display.flip()
+
+        relogio.tick(60)  # atualizações da janela por segundo
+    pg.quit()
+
+if __name__ == "__main__":
+    start()
