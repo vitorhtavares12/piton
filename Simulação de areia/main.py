@@ -12,12 +12,12 @@ for i in range(tam):
 
 
 def desenho(tela):
-    tela.fill((100, 100, 100))
+    tela.fill((0, 0, 0))
 
     for l in range(tam):
         for c in range(tam):
             if matriz[l][c] == 1:
-                corzinha = (100, 100, 0)
+                corzinha = (150, 130, 90)
                 
                 pg.draw.rect(tela, corzinha, (c * tamcelula, l * tamcelula, tamcelula, tamcelula))
                 
@@ -30,14 +30,28 @@ def gravidade():
             if matriz[l][c] == 0:
                 continue
 
+            lados = [-1, 1]
+            random.shuffle(lados)
+
+            #areia
             if matriz[l + 1][c] == 0:  # straight down
                 matriz[l][c] = 0
                 matriz[l + 1][c] = 1
                 continue
             
-            lados = [-1, 1]
-            random.shuffle(lados)
+            for d in lados:
+                nova_c = c + d
+                if 0 <= nova_c < tam and matriz[l + 1][nova_c] == 0:
+                    matriz[l][c] = 0
+                    matriz[l + 1][nova_c] = 1
+                    break  # already moved, stop trying
 
+            #agua
+            if matriz[l + 1][c] == 0:  # straight down
+                matriz[l][c] = 0
+                matriz[l + 1][c] = 1
+                continue
+                        
             for d in lados:
                 nova_c = c + d
                 if 0 <= nova_c < tam and matriz[l + 1][nova_c] == 0:
