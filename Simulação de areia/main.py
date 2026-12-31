@@ -1,4 +1,5 @@
 import pygame as pg
+import random
 
 tamanho = (500, 500)
 rodando = True
@@ -11,17 +12,42 @@ for i in range(tam):
 
 
 def desenho(tela):
-    tela.fill((255, 255, 255))
+    tela.fill((100, 100, 100))
 
     for l in range(tam):
         for c in range(tam):
             if matriz[l][c] == 1:
-                pg.draw.rect(tela, (0, 0, 0), (c * tamcelula, l * tamcelula, tamcelula, tamcelula))
+                corzinha = (100, 100, 0)
+                
+                pg.draw.rect(tela, corzinha, (c * tamcelula, l * tamcelula, tamcelula, tamcelula))
+                
+    
 
-    for i in range(tam):
-        pos = i * tamcelula
-        pg.draw.line(tela, (180, 180, 180), (pos, 0), (pos, tamanho[1]))
-        pg.draw.line(tela, (180, 180, 180), (0, pos), (tamanho[0], pos))
+def gravidade():
+    #gravidade e deslize
+    for l in range(tam - 2, -1, -1):
+        for c in range(tam):
+            if matriz[l][c] == 0:
+                continue
+
+            if matriz[l + 1][c] == 0:  # straight down
+                matriz[l][c] = 0
+                matriz[l + 1][c] = 1
+                continue
+            
+            lados = [-1, 1]
+            random.shuffle(lados)
+
+            for d in lados:
+                nova_c = c + d
+                if 0 <= nova_c < tam and matriz[l + 1][nova_c] == 0:
+                    matriz[l][c] = 0
+                    matriz[l + 1][nova_c] = 1
+                    break  # already moved, stop trying
+
+
+
+
 
 def clique(pos):
     x, y = pos
@@ -33,12 +59,13 @@ def clique(pos):
 
 
 def start():
-    global tela
+    global tela, pausado
     pg.init()
     tela = pg.display.set_mode(tamanho)
     pg.display.set_caption("Simulação de Areia")
     relogio = pg.time.Clock()
     rodando = True
+    pausado = False
 
     while rodando == True:
         
@@ -48,14 +75,18 @@ def start():
         for event in events:
             if event.type == pg.QUIT:
                 rodando = False
-            elif event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
-                            clique(event.pos)
+            elif pg.mouse.get_pressed()[0]:  # [0] = left button
+                clique(pg.mouse.get_pos())
             elif event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 pausado = not pausado
                 pg.display.set_caption("Simulação de Areia - PAUSADO" if pausado else "Simulação de Areia")
 
+        if not pausado:
+            gravidade()
 
         desenho(tela)
+
+
         pg.display.flip()
     
         relogio.tick(60)
