@@ -3,20 +3,23 @@ from logica import result, n as tam, proxima_geracao, matriz
 import logica
 tamanho = 500
 tamcelula = tamanho // tam
+cinza = (20, 20, 20)
 
 def desenho(tela):
-    tela.fill((255, 255, 255))
+    tela.fill((0, 0, 0))
 
     for l, linha in enumerate(matriz[-tam:]):
         for c in range(tam):
             if linha[c] == 1:
-                pg.draw.rect(tela, (0, 0, 0), (c * tamcelula, l * tamcelula, tamcelula, tamcelula))
+                pg.draw.rect(tela, (255, 255, 255), (c * tamcelula, l * tamcelula, tamcelula, tamcelula))
 
     # linhas da grade
     for i in range(tam):
         pos = i * tamcelula
-        pg.draw.line(tela, (180, 180, 180), (pos, 0), (pos, tamanho))
-        pg.draw.line(tela, (180, 180, 180), (0, pos), (tamanho, pos))
+
+        
+        pg.draw.line(tela, cinza, (pos, 0), (pos, tamanho))
+        pg.draw.line(tela, cinza, (0, pos), (tamanho, pos))
 
     pg.display.flip()
 
